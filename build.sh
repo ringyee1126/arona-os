@@ -10,6 +10,8 @@ u() { sudo -u "$SUDO_USER" "$@"; }     # 저장소는 사용자 것이라 git은
 command -v mkarchiso >/dev/null || pacman -S --needed --noconfirm archiso
 rm -rf "$W"; mkdir -p "$P"
 u git -C "$SRC" archive HEAD | tar -x -C "$P"
+# D+N 은 ISO 를 만든 날부터 센다 (저장소의 since 는 제작자의 날짜). 설치하면 shittim-install 이 설치한 날로 다시 쓴다.
+date +%F > "$P/airootfs/home/sensei/.config/shittim/since"
 # mkarchiso는 airootfs의 실행 권한을 버린다(전부 644) → git에서 실행 파일인 것을 profiledef의 file_permissions에 적어 준다
 u git -C "$SRC" ls-files -s airootfs | awk '$1==100755{print substr($4,9)}' | while read -r f; do
   o=0:0; [[ $f == /home/sensei/* ]] && o=1000:1000; echo "file_permissions[\"$f\"]=\"$o:755\""

@@ -113,7 +113,7 @@ PanelWindow {
             Text {
                 id: name
                 anchors.verticalCenter: parent.verticalCenter
-                text: music.title || (mpv.running ? "불러오는 중…" : "재생목록 폴더에 곡을 넣어 주세요")
+                text: music.title || (mpv.running ? Tr.t("불러오는 중…") : Tr.t("재생목록 폴더에 곡을 넣어 주세요"))
                 color: "white"; font.family: Theme.font; font.pixelSize: 21 * music.s; font.weight: Font.Bold
                 readonly property real over: Math.max(0, width - nameBox.width)
                 onTextChanged: x = 0

@@ -119,7 +119,7 @@ PanelWindow {
                 Rectangle {
                     anchors.right: parent.right; anchors.rightMargin: 16 * desk.s; anchors.verticalCenter: parent.verticalCenter
                     width: cnt.implicitWidth + 20 * desk.s; height: 26 * desk.s; radius: 13 * desk.s; color: "#4DFFFFFF"
-                    Text { id: cnt; anchors.centerIn: parent; text: "알림 " + Notifs.list.length; color: "white"; font.family: Theme.font; font.pixelSize: 15 * desk.s; font.weight: Font.Bold }
+                    Text { id: cnt; anchors.centerIn: parent; text: Tr.f("알림 {n}", { n: Notifs.list.length }); color: "white"; font.family: Theme.font; font.pixelSize: 15 * desk.s; font.weight: Font.Bold }
                 }
                 // 분홍 머리를 누르면 알림을 모아 보는 창 (NotifCenter.qml)
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onPressedChanged: if (pressed) Sfx.tap(); onClicked: Ui.notifsOpen = true }
@@ -148,7 +148,7 @@ PanelWindow {
             Item {
                 visible: Notifs.list.length === 0
                 width: momoCol.width; height: 70 * desk.s
-                Text { anchors.centerIn: parent; text: "새 알림이 없어요"; color: Theme.inkDim; font.family: Theme.font; font.pixelSize: 16 * desk.s }
+                Text { anchors.centerIn: parent; text: Tr.t("새 알림이 없어요"); color: Theme.inkDim; font.family: Theme.font; font.pixelSize: 16 * desk.s }
             }
         }
     }
@@ -165,7 +165,13 @@ PanelWindow {
             Rectangle {
                 width: parent.width; height: 52 * desk.s; color: Theme.ink
                 SkewRect { x: 20 * desk.s; anchors.verticalCenter: parent.verticalCenter; width: 7 * desk.s; height: 22 * desk.s; color: Theme.sky }
-                Text { x: 40 * desk.s; anchors.verticalCenter: parent.verticalCenter; text: "오늘의 업무"; color: "white"; font.family: Theme.font; font.pixelSize: 20 * desk.s; font.weight: Font.ExtraBold }
+                Text { x: 40 * desk.s; anchors.verticalCenter: parent.verticalCenter; text: Tr.t("오늘의 업무"); color: "white"; font.family: Theme.font; font.pixelSize: 20 * desk.s; font.weight: Font.ExtraBold }
+            }
+            Item {   // 비었을 때(배포 상태) 카드가 머리글만 남지 않게 안내 한 줄
+                visible: Tasks.list.length === 0
+                width: taskCol.width; height: visible ? 46 * desk.s : 0
+                Text { x: 22 * desk.s; width: parent.width - 44 * desk.s; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight
+                    text: Tr.t("할 일이 없어요. 설정 → 오늘의 업무에서 추가해요."); color: "#7C93A8"; font.family: Theme.font; font.pixelSize: 15 * desk.s }
             }
             Repeater {
                 model: Tasks.list

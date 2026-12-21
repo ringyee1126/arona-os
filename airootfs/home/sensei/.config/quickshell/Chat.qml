@@ -19,10 +19,10 @@ PanelWindow {
     WlrLayershell.namespace: "shittim-chat"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
-    readonly property string me: Arona.settings.userName.trim() || "선생님"
+    readonly property string me: Arona.userName
     property string pending: ""          // sent, but not in Arona.history yet (waiting, or it failed)
     readonly property var msgs: {
-        const m = [{ me: false, text: Arona.v("어서 오세요, " + me + "! 오늘은 무엇을 도와드릴까요?", me + ". 용건을 말씀해 주십시오.") }]
+        const m = [{ me: false, text: Arona.v(Tr.f("어서 오세요, {me}! 오늘은 무엇을 도와드릴까요?", { me: me }), Tr.f("{me}. 용건을 말씀해 주십시오.", { me: me })) }]
         for (const h of Arona.history)
             m.push({ me: h.role === "user", text: h.role === "user" ? h.text : h.text.replace(/\[\[표정:[^\]]*\]\]/g, "").trim() })
         if (pending) m.push({ me: true, text: pending })
@@ -51,7 +51,7 @@ PanelWindow {
                 for (const line of text.split("\n").filter(l => l)) {
                     const f = line.split("\t"), mime = chat.geminiMime(f[0])
                     total += parseInt(f[1]) || 0
-                    if (!mime) return Arona.fail(Arona.v("'" + f[2] + "' 같은 형식은 아직 읽지 못해요.\n사진 · PDF · 글 · 소리 · 영상 파일을 주세요.", "'" + f[2] + "' 형식은 읽을 수 없습니다.\n사진 · PDF · 글 · 소리 · 영상 파일을 요청합니다."))
+                    if (!mime) return Arona.fail(Arona.v(Tr.f("'{f}' 같은 형식은 아직 읽지 못해요.\n사진 · PDF · 글 · 소리 · 영상 파일을 주세요.", { f: f[2] }), Tr.f("'{f}' 형식은 읽을 수 없습니다.\n사진 · PDF · 글 · 소리 · 영상 파일을 요청합니다.", { f: f[2] })))
                     if (!f[3] || total > 15000000) return Arona.fail(Arona.lines["err-filebig"])
                     parts.push({ inlineData: { mimeType: mime, data: f[3] } })
                 }
@@ -66,10 +66,10 @@ PanelWindow {
         Sfx.play("send")
         input.text = ""
         if (!files.length) { pending = t; Arona.ask(t); return }
-        pending = "[첨부] " + files.map(f => f.split("/").pop()).join(", ") + (t ? "\n" + t : "")
+        pending = Tr.t("[첨부] ") + files.map(f => f.split("/").pop()).join(", ") + (t ? "\n" + t : "")
         Arona.replyError = ""
         reader.shown = pending
-        reader.question = t || "첨부한 파일을 보고 무엇인지 알려 줘."
+        reader.question = t || Tr.t("첨부한 파일을 보고 무엇인지 알려 줘.")
         reader.command = ["sh", "-c", 'for f; do n=$(stat -Lc %s -- "$f") || continue; printf "%s\\t%s\\t%s\\t" "$(file -Lb --mime-type -- "$f")" "$n" "${f##*/}"; [ "$n" -le 15000000 ] && base64 -w0 -- "$f"; echo; done', "sh"].concat(files)
         files = []
         reader.running = true
@@ -90,7 +90,7 @@ PanelWindow {
             Column {
                 anchors.left: headAva.right; anchors.leftMargin: 12 * chat.s; anchors.verticalCenter: parent.verticalCenter
                 Text { text: Arona.name; color: "white"; font.family: Theme.font; font.pixelSize: 19 * chat.s; font.weight: Font.Black }
-                Text { text: Arona.replying ? "입력 중…" : "MomoTalk · 싯딤의 상자"; color: "#F2FFFFFF"; font.family: Theme.font; font.pixelSize: 13 * chat.s }
+                Text { text: Arona.replying ? Tr.t("입력 중…") : Tr.t("MomoTalk · 싯딤의 상자"); color: "#F2FFFFFF"; font.family: Theme.font; font.pixelSize: 13 * chat.s }
             }
             Rectangle {
                 anchors.right: parent.right; anchors.rightMargin: 18 * chat.s; anchors.verticalCenter: parent.verticalCenter
@@ -232,7 +232,7 @@ PanelWindow {
             visible: drop.containsDrag
             anchors.fill: parent; radius: 18 * chat.s
             color: "#D9EEF8FE"; border.color: Theme.sky; border.width: 3 * chat.s
-            Text { anchors.centerIn: parent; text: "여기에 놓으면 첨부돼요"; color: Theme.skyDeep; font.family: Theme.font; font.pixelSize: 22 * chat.s; font.weight: Font.Black }
+            Text { anchors.centerIn: parent; text: Tr.t("여기에 놓으면 첨부돼요"); color: Theme.skyDeep; font.family: Theme.font; font.pixelSize: 22 * chat.s; font.weight: Font.Black }
         }
 
         // ---------- input ----------
@@ -261,7 +261,7 @@ PanelWindow {
                 Text {
                     x: 16 * chat.s; anchors.verticalCenter: parent.verticalCenter
                     visible: !input.text && !input.preeditText
-                    text: !Arona.ready ? "설정 → 아로나에서 API 키를 넣어 주세요" : chat.files.length ? "파일에 대해 물어보기… (그냥 Enter도 돼요)" : Arona.name + "에게 말 걸기… (파일을 끌어다 놓을 수 있어요)"
+                    text: !Arona.ready ? Tr.t("설정 → 아로나에서 API 키를 넣어 주세요") : chat.files.length ? Tr.t("파일에 대해 물어보기… (그냥 Enter도 돼요)") : Tr.f("{name}에게 말 걸기… (파일을 끌어다 놓을 수 있어요)", { name: Arona.name })
                     color: "#9AB0C2"; font.family: Theme.font; font.pixelSize: 16 * chat.s
                 }
             }

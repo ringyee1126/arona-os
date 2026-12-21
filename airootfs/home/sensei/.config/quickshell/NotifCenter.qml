@@ -25,13 +25,13 @@ PanelWindow {
         Rectangle {
             id: head
             width: parent.width; height: 64 * nc.s; color: Theme.momo
-            Text { x: 24 * nc.s; anchors.verticalCenter: parent.verticalCenter; text: "MomoTalk · 알림 " + Notifs.list.length; color: "white"; font.family: Theme.font; font.pixelSize: 24 * nc.s; font.weight: Font.Black; font.italic: true }
+            Text { x: 24 * nc.s; anchors.verticalCenter: parent.verticalCenter; text: Tr.f("MomoTalk · 알림 {n}", { n: Notifs.list.length }); color: "white"; font.family: Theme.font; font.pixelSize: 24 * nc.s; font.weight: Font.Black; font.italic: true }
             Row {
                 anchors.right: parent.right; anchors.rightMargin: 16 * nc.s; anchors.verticalCenter: parent.verticalCenter; spacing: 10 * nc.s
                 Rectangle {
                     visible: Notifs.list.length > 0
                     width: clr.implicitWidth + 28 * nc.s; height: 36 * nc.s; radius: height / 2; color: clrMa.containsMouse ? "#80FFFFFF" : "#4DFFFFFF"
-                    Text { id: clr; anchors.centerIn: parent; text: "모두 지우기"; color: "white"; font.family: Theme.font; font.pixelSize: 15 * nc.s; font.weight: Font.Bold }
+                    Text { id: clr; anchors.centerIn: parent; text: Tr.t("모두 지우기"); color: "white"; font.family: Theme.font; font.pixelSize: 15 * nc.s; font.weight: Font.Bold }
                     MouseArea { id: clrMa; anchors.fill: parent; hoverEnabled: true; onPressedChanged: if (pressed) Sfx.tap(); onClicked: Notifs.list.slice().forEach(n => n.dismiss()) }
                 }
                 Rectangle {
@@ -58,9 +58,9 @@ PanelWindow {
                 Column {
                     id: body
                     x: 90 * nc.s; y: 14 * nc.s; width: parent.width - 160 * nc.s; spacing: 3 * nc.s
-                    Text { width: parent.width; elide: Text.ElideRight; text: note.modelData.appName; visible: text !== ""; color: Theme.momo; font.family: Theme.font; font.pixelSize: 13 * nc.s; font.weight: Font.Bold }
-                    Text { width: parent.width; wrapMode: Text.Wrap; text: note.modelData.summary || note.modelData.appName; color: Theme.ink; font.family: Theme.font; font.pixelSize: 18 * nc.s; font.weight: Font.Bold; textFormat: Text.PlainText }
-                    Text { width: parent.width; wrapMode: Text.Wrap; text: note.modelData.body; visible: text !== ""; color: Theme.inkDim; font.family: Theme.font; font.pixelSize: 16 * nc.s; textFormat: Text.PlainText; lineHeight: 1.25 }
+                    Text { width: parent.width; elide: Text.ElideRight; text: Tr.t(note.modelData.appName); visible: text !== ""; color: Theme.momo; font.family: Theme.font; font.pixelSize: 13 * nc.s; font.weight: Font.Bold }
+                    Text { width: parent.width; wrapMode: Text.Wrap; text: Tr.t(note.modelData.summary || note.modelData.appName); color: Theme.ink; font.family: Theme.font; font.pixelSize: 18 * nc.s; font.weight: Font.Bold; textFormat: Text.PlainText }
+                    Text { width: parent.width; wrapMode: Text.Wrap; text: Tr.t(note.modelData.body); visible: text !== ""; color: Theme.inkDim; font.family: Theme.font; font.pixelSize: 16 * nc.s; textFormat: Text.PlainText; lineHeight: 1.25 }
                 }
                 Rectangle {   // 이 알림만 지우기
                     anchors.right: parent.right; anchors.rightMargin: 20 * nc.s; y: 20 * nc.s
@@ -70,7 +70,7 @@ PanelWindow {
                 }
                 Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#F0E4E8" }
             }
-            Text { visible: Notifs.list.length === 0; anchors.centerIn: parent; text: "새 알림이 없어요"; color: Theme.inkDim; font.family: Theme.font; font.pixelSize: 18 * nc.s }
+            Text { visible: Notifs.list.length === 0; anchors.centerIn: parent; text: Tr.t("새 알림이 없어요"); color: Theme.inkDim; font.family: Theme.font; font.pixelSize: 18 * nc.s }
         }
     }
 }

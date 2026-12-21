@@ -15,7 +15,7 @@ Singleton {
         onNotification: n => {
             n.tracked = true
             if (n.summary === "스크린샷 저장") return Arona.react("shot")
-            Arona.say((n.appName ? n.appName + " · " : "") + n.summary); Arona.speak(Arona.pick("notify"))
+            Arona.say((n.appName ? n.appName + " · " : "") + Tr.t(n.summary)); Arona.speak(Arona.pick("notify"))
         }
     }
 }

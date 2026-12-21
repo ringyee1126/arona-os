@@ -94,7 +94,7 @@ Item {
             border.color: Theme.sky; border.width: 4 * v.s
         }
         Text { anchors.verticalCenter: parent.verticalCenter; text: "SHITTIM CHEST"; color: "white"; font.family: Theme.font; font.pixelSize: 22 * v.s; font.weight: Font.Black; font.letterSpacing: 3 * v.s }
-        Text { anchors.verticalCenter: parent.verticalCenter; text: "싯딤의 상자"; color: "#9FD8F5"; font.family: Theme.font; font.pixelSize: 16 * v.s; font.weight: Font.DemiBold }
+        Text { anchors.verticalCenter: parent.verticalCenter; text: Tr.t("싯딤의 상자"); color: "#9FD8F5"; font.family: Theme.font; font.pixelSize: 16 * v.s; font.weight: Font.DemiBold }
     }
     Row {
         anchors.right: parent.right; anchors.rightMargin: 70 * v.s
@@ -120,7 +120,7 @@ Item {
             topPadding: 26 * v.s; spacing: 18 * v.s
             SkewRect { anchors.verticalCenter: parent.verticalCenter; width: 10 * v.s; height: 40 * v.s; color: Theme.halo }
             Text {
-                text: (Theme.now.getMonth() + 1) + "월 " + Theme.now.getDate() + "일 " + "일월화수목금토"[Theme.now.getDay()] + "요일"
+                text: Tr.dateLong(Theme.now)
                 color: "white"; font.family: Theme.font; font.pixelSize: 38 * v.s; font.weight: Font.Bold
             }
         }
@@ -137,7 +137,7 @@ Item {
             NumberAnimation { to: 1; duration: 1100; easing.type: Easing.InOutSine }
         }
         Text { text: "PRESS ANY KEY"; color: "white"; font.family: Theme.font; font.pixelSize: 34 * v.s; font.weight: Font.Black; font.italic: true; font.letterSpacing: 10 * v.s }
-        Text { text: "아무 키나 눌러 싯딤의 상자에 접속"; color: "#BFE6FA"; font.family: Theme.font; font.pixelSize: 18 * v.s; font.weight: Font.DemiBold; font.letterSpacing: 1.5 * v.s }
+        Text { text: Tr.t("아무 키나 눌러 싯딤의 상자에 접속"); color: "#BFE6FA"; font.family: Theme.font; font.pixelSize: 18 * v.s; font.weight: Font.DemiBold; font.letterSpacing: 1.5 * v.s }
     }
 
     // ---------- login card ----------
@@ -162,7 +162,7 @@ Item {
             Rectangle {
                 width: parent.width; height: 64 * v.s; color: Theme.ink
                 SkewRect { x: 30 * v.s; anchors.verticalCenter: parent.verticalCenter; width: 8 * v.s; height: 26 * v.s; color: Theme.sky }
-                Text { x: 52 * v.s; anchors.verticalCenter: parent.verticalCenter; text: "선생님 인증"; color: "white"; font.family: Theme.font; font.pixelSize: 24 * v.s; font.weight: Font.ExtraBold }
+                Text { x: 52 * v.s; anchors.verticalCenter: parent.verticalCenter; text: Tr.t("선생님 인증"); color: "white"; font.family: Theme.font; font.pixelSize: 24 * v.s; font.weight: Font.ExtraBold }
             }
             Row {
                 leftPadding: 30 * v.s; topPadding: 30 * v.s; bottomPadding: 24 * v.s
@@ -170,7 +170,7 @@ Item {
                 Avatar { s: v.s; anchors.verticalCenter: parent.verticalCenter }
                 Column {
                     spacing: 8 * v.s
-                    Text { text: "sensei · 비밀번호"; color: Theme.inkDim; font.family: Theme.font; font.pixelSize: 17 * v.s; font.weight: Font.Bold }
+                    Text { text: Tr.t("sensei · 비밀번호"); color: Theme.inkDim; font.family: Theme.font; font.pixelSize: 17 * v.s; font.weight: Font.Bold }
                     Rectangle {
                         width: 450 * v.s; height: 58 * v.s; radius: 8 * v.s
                         color: "#F3F9FD"; border.color: v.ctl.fails > 0 && field.text === "" ? "#E0485A" : Theme.sky; border.width: 2 * v.s
@@ -187,7 +187,7 @@ Item {
                         Text {
                             visible: field.text === ""
                             anchors { left: parent.left; leftMargin: 18 * v.s; verticalCenter: parent.verticalCenter }
-                            text: v.ctl.busy ? "확인하는 중…" : "비밀번호 입력 후 Enter"
+                            text: v.ctl.busy ? Tr.t("확인하는 중…") : Tr.t("비밀번호 입력 후 Enter")
                             color: "#9AB0C2"; font.family: Theme.font; font.pixelSize: 19 * v.s
                         }
                     }
@@ -196,17 +196,17 @@ Item {
             Row {
                 visible: v.powerOpen
                 leftPadding: 30 * v.s; bottomPadding: 16 * v.s; spacing: 12 * v.s
-                Btn { s: v.s; primary: false; text: "절전"; onClicked: Quickshell.execDetached(["systemctl", "suspend"]) }
-                Btn { s: v.s; primary: false; text: "다시 시작"; onClicked: Quickshell.execDetached(["systemctl", "reboot"]) }
-                Btn { s: v.s; primary: false; text: "전원 끄기"; onClicked: Quickshell.execDetached(["systemctl", "poweroff"]) }
+                Btn { s: v.s; primary: false; text: Tr.t("절전"); onClicked: Quickshell.execDetached(["systemctl", "suspend"]) }
+                Btn { s: v.s; primary: false; text: Tr.t("다시 시작"); onClicked: Quickshell.execDetached(["systemctl", "reboot"]) }
+                Btn { s: v.s; primary: false; text: Tr.t("전원 끄기"); onClicked: Quickshell.execDetached(["systemctl", "poweroff"]) }
             }
             Item {
                 width: parent.width; height: 74 * v.s
                 Row {
                     anchors.right: parent.right; anchors.rightMargin: 30 * v.s; anchors.top: parent.top
                     spacing: 14 * v.s
-                    Btn { s: v.s; primary: false; text: "전원"; onClicked: { v.powerOpen = !v.powerOpen; field.forceActiveFocus() } }
-                    Btn { s: v.s; text: v.ctl.busy ? "확인 중" : "접속"; onClicked: v.ctl.submit(field.text) }
+                    Btn { s: v.s; primary: false; text: Tr.t("전원"); onClicked: { v.powerOpen = !v.powerOpen; field.forceActiveFocus() } }
+                    Btn { s: v.s; text: v.ctl.busy ? Tr.t("확인 중") : Tr.t("접속"); onClicked: v.ctl.submit(field.text) }
                 }
             }
         }
@@ -228,7 +228,7 @@ Item {
         Row {
             x: 160 * v.s; y: 66 * v.s; spacing: 16 * v.s
             Text { id: speaker; text: Arona.name; color: "white"; font.family: Theme.font; font.pixelSize: 38 * v.s; font.weight: Font.ExtraBold }
-            Text { anchors.baseline: speaker.baseline; text: "싯딤의 상자"; color: "#6FC8F2"; font.family: Theme.font; font.pixelSize: 24 * v.s; font.weight: Font.Bold }
+            Text { anchors.baseline: speaker.baseline; text: Tr.t("싯딤의 상자"); color: "#6FC8F2"; font.family: Theme.font; font.pixelSize: 24 * v.s; font.weight: Font.Bold }
         }
         Rectangle {
             x: 160 * v.s; y: 116 * v.s; width: parent.width - 1060 * v.s; height: 2 * v.s

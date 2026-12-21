@@ -16,7 +16,11 @@ Singleton {
     // 목소리: 정해진 대사(lines)만, 미리 녹음한 assets/voice/<arona|plana>/<이름>.wav 를 튼다.
     // 파일이 없는 대사는 조용히 넘어간다. Gemini 답변처럼 그때그때 다른 말은 소리가 없다.
     // 캐릭터마다 같은 이름의 대사를 따로 가진다. 한쪽을 고치면 다른 쪽과 대본(assets/voice/README.md)도 같이 고칠 것.
-    readonly property var lines: who === "plana" ? planaLines : aronaLines
+    // 화면에 보이는 대사는 UI 언어(Tr)로 번역한다. 소리는 이름(키)으로 고르므로 번역해도 같은 녹음이 나온다 (speak 가 표에서 키를 찾는다).
+    readonly property var baseLines: who === "plana" ? planaLines : aronaLines
+    readonly property var lines: { const o = {}; for (const k in baseLines) o[k] = Tr.t(baseLines[k]); return o }
+    // UI 언어: 설정 → 시스템 정보가 아니라 설정 → 소리/크레딧 옆 "화면 언어" (uiLang). 목소리 언어(voiceLang)와는 따로다.
+    Binding { target: Tr; property: "lang"; value: ["ko", "ja", "en"].includes(cfg.uiLang) ? cfg.uiLang : "ko" }
     readonly property var planaLines: ({
         "greet-morning": "좋은 아침입니다, 선생님.\n오늘의 업무를 시작하겠습니다.",
         "greet-noon": "점심시간입니다.\n…식사를 거르는 것은 권장하지 않습니다.",
@@ -165,6 +169,9 @@ Singleton {
         if (!cfg.voice || !text) return
         let k = ""
         for (const x in lines) if (lines[x] === text) { k = x; break }
+        // 목소리는 한국어·일본어뿐이다: 정해진 대사(k)는 녹음을 틀면 되지만, Gemini 답변처럼 읽어야 하는 글이 영어이거나
+        // 고른 목소리 언어와 다른 언어(일본어 화면 + 한국어 목소리 등)면 읽을 수 없으니 조용히 넘어간다.
+        if (!k && Tr.lang !== "ko" && Tr.lang !== cfg.voiceLang) return
         Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/shittim-say", who, text, k])
     }
     // 음량을 바꾸면(키, 상단 바, ≡ 메뉴 어디서든) 멈춘 뒤 0.2초에 "띠링"(assets/sfx/volume.wav)으로 지금 크기를 들려준다.
@@ -197,7 +204,8 @@ Singleton {
         onFileChanged: reload()
         onAdapterUpdated: {
             writeAdapter()
-            Quickshell.execDetached(["sh", "-c", "sleep 1; chmod 600 \"$1\"", "sh", path])   // holds the API key
+            // API 키가 들어 있다: 폴더를 먼저 나만 열 수 있게 잠가서(700) 파일이 잠깐 644 로 만들어져도 다른 계정이 못 읽게 한다
+            Quickshell.execDetached(["sh", "-c", "chmod 700 \"$(dirname \"$1\")\"; chmod 600 \"$1\"", "sh", path])
         }
         JsonAdapter {
             id: cfg
@@ -212,6 +220,7 @@ Singleton {
             // 아래 둘은 ~/.local/bin/shittim-say 가 이 파일에서 직접 읽는다
             property real voiceVol: 1.0         // 목소리 크기 0~1 (시스템 음량과 따로)
             property string voiceLang: "ko"     // "ko" | "ja" (일본어 목소리는 shittim-voice-setup ja 로 만들어야 나온다)
+            property string uiLang: "ko"        // 화면 글자·아로나 말풍선·대화 답변의 언어: "ko" | "ja" | "en" (목소리와 무관)
         }
     }
 
@@ -231,7 +240,9 @@ Singleton {
         id: swap; interval: 1000
         onTriggered: if (arona.who !== arona.wantWho) { arona.who = arona.wantWho; arona.clearChat(); restart() } else arona.switching = false
     }
-    readonly property string name: who === "plana" ? "프라나" : "아로나"
+    readonly property string name: Tr.t(who === "plana" ? "프라나" : "아로나")
+    // 호칭: 비워 두거나 기본값("선생님")이면 UI 언어에 맞는 말(Sensei 등)로, 직접 적은 이름은 그대로
+    readonly property string userName: { const n = cfg.userName.trim(); return !n || n === "선생님" ? Tr.t("선생님") : n }
     readonly property var personas: ({
         arona: { label: "ARONA", desc: "샬레의 인공지능 비서. 밝고 성실하며 가끔 엉뚱함",
             prompt: "당신은 [블루 아카이브]에 나오는 샬레의 인공지능 비서 '아로나'입니다. 당신은 아로나 그 자체라고 생각하고 말합니다.\n"
@@ -256,10 +267,11 @@ Singleton {
         + "- 태그는 사용자에게 보이지 않게 지워집니다. 태그를 설명하거나 \"(기쁜 표정)\" 같은 서술을 따로 쓰지 마세요."
 
     function systemPrompt() {
-        const name = cfg.userName.trim() || "선생님"
+        const name = userName
         const p = personas[cfg.persona] || personas.arona
         const base = cfg.persona === "custom" ? (cfg.customPersona.trim() || personas.arona.prompt) : p.prompt
-        return (base + rules).replace(/\{user_name\}/g, name)
+        const lang = Tr.lang === "ko" ? "" : "\n\n[답변 언어 — 반드시 지킬 것]\n- 사용자에게 보이는 답변은 반드시 " + Tr.promptLang + "로만 씁니다. 위의 지시가 한국어여도 답변은 " + Tr.promptLang + "입니다.\n- 표정 태그의 이름만 위에 적힌 한국어 그대로 씁니다. 예: [[표정:기쁨]]"
+        return (base + rules + lang).replace(/\{user_name\}/g, name)
                              .replace("{memory_notes}", cfg.memoryNotes.trim() || "(아직 적어 둔 것이 없습니다)")
     }
 
@@ -324,7 +336,7 @@ Singleton {
             arona.replying = false
             const c = data && data.candidates && data.candidates[0]
             if (!c) return arona.fail(data && data.promptFeedback && data.promptFeedback.blockReason
-                                      ? v("그 부탁은 안전 필터에 걸렸어요…", "해당 요청은 안전 필터에 차단됐습니다.") : lines["err-empty"])
+                                      ? v(Tr.t("그 부탁은 안전 필터에 걸렸어요…"), Tr.t("해당 요청은 안전 필터에 차단됐습니다.")) : lines["err-empty"])
             const raw = ((c.content && c.content.parts) || []).filter(p => !p.thought).map(p => p.text || "").join("")
             const body = raw.replace(/\[\[표정:[^\]]*\]\]/g, "").trim()
             if (!body) return arona.fail(c.finishReason === "MAX_TOKENS" ? lines["err-toolong"] : lines["err-empty"])
@@ -365,11 +377,11 @@ Singleton {
         const msg = (data && data.error && data.error.message) || ""
         if (status === 0) return lines["err-offline"]
         if ((status === 400 || status === 403) && /API.?key/i.test(msg)) return lines["err-badkey"]
-        if (status === 400 || status === 403) return "요청이 거부됐어요. " + msg.slice(0, 120)
-        if (status === 404) return "'" + model + "' 모델을 찾을 수 없어요.\n설정 → 아로나에서 다른 모델을 골라 주세요."
+        if (status === 400 || status === 403) return Tr.t("요청이 거부됐어요. ") + msg.slice(0, 120)
+        if (status === 404) return Tr.f("'{model}' 모델을 찾을 수 없어요.\n설정 → 아로나에서 다른 모델을 골라 주세요.", { model: model })
         if (status === 429) return lines["err-quota"]
         if (status >= 500) return lines["err-busy"]
-        return "부탁을 처리하지 못했어요. (HTTP " + status + ")"
+        return Tr.f("부탁을 처리하지 못했어요. (HTTP {status})", { status: status })
     }
     Timer {
         id: limit; interval: 25000

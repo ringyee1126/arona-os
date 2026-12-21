@@ -22,10 +22,10 @@ PanelWindow {
     onVisibleChanged: { armed = ""; if (visible) { keys.forceActiveFocus(); brightGet.running = true } }
 
     readonly property var actions: [
-        { key: "lock", name: "잠금", icon: "lock", cmd: ["quickshell", "ipc", "call", "lock", "lock"] },
-        { key: "sleep", name: "절전", icon: "moon", cmd: [] },
-        { key: "reboot", name: "다시 시작", icon: "restart", cmd: ["systemctl", "reboot"], confirm: true },
-        { key: "off", name: "시스템 종료", icon: "power", cmd: ["systemctl", "poweroff"], confirm: true }
+        { key: "lock", name: Tr.t("잠금"), icon: "lock", cmd: ["quickshell", "ipc", "call", "lock", "lock"] },
+        { key: "sleep", name: Tr.t("절전"), icon: "moon", cmd: [] },
+        { key: "reboot", name: Tr.t("다시 시작"), icon: "restart", cmd: ["systemctl", "reboot"], confirm: true },
+        { key: "off", name: Tr.t("시스템 종료"), icon: "power", cmd: ["systemctl", "poweroff"], confirm: true }
     ]
     function run(a) {
         if (a.confirm && armed !== a.key) { armed = a.key; disarm.restart(); Arona.react("power-confirm"); return }
@@ -108,10 +108,10 @@ PanelWindow {
             Rectangle {
                 width: parent.width; height: 54 * menu.s; color: Theme.ink
                 SkewRect { x: 22 * menu.s; anchors.verticalCenter: parent.verticalCenter; width: 7 * menu.s; height: 22 * menu.s; color: Theme.sky }
-                Txt { x: 42 * menu.s; anchors.verticalCenter: parent.verticalCenter; text: "메뉴"; color: "white"; font.pixelSize: 21 * menu.s; font.weight: Font.ExtraBold }
+                Txt { x: 42 * menu.s; anchors.verticalCenter: parent.verticalCenter; text: Tr.t("메뉴"); color: "white"; font.pixelSize: 21 * menu.s; font.weight: Font.ExtraBold }
                 Txt {
                     anchors.right: parent.right; anchors.rightMargin: 22 * menu.s; anchors.verticalCenter: parent.verticalCenter
-                    text: (Arona.settings.userName || "선생님") + " · D+" + Theme.dayCount; color: "#8FC9EA"; font.pixelSize: 14 * menu.s; font.weight: Font.Bold
+                    text: Arona.userName + " · D+" + Theme.dayCount; color: "#8FC9EA"; font.pixelSize: 14 * menu.s; font.weight: Font.Bold
                 }
             }
             Item { width: 1; height: 18 * menu.s }
@@ -143,7 +143,7 @@ PanelWindow {
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: tile.hot ? (parent.height - height) / 2 : 56 * menu.s
                             horizontalAlignment: Text.AlignHCenter
-                            text: tile.hot ? "한 번 더 누르면\n" + tile.modelData.name : tile.modelData.name
+                            text: tile.hot ? Tr.f("한 번 더 누르면\n{name}", { name: tile.modelData.name }) : tile.modelData.name
                             color: tile.hot ? "white" : Theme.ink; font.weight: Font.Bold
                         }
                         MouseArea { onPressedChanged: if (pressed) Sfx.tap(); id: tileMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: menu.run(tile.modelData) }
@@ -158,13 +158,13 @@ PanelWindow {
             Column {
                 x: 22 * menu.s; width: parent.width - 44 * menu.s
                 Slider {
-                    label: "음량"
+                    label: Tr.t("음량")
                     value: menu.sink && menu.sink.audio ? menu.sink.audio.volume : 0
                     onMoved: v => { if (menu.sink && menu.sink.audio) { menu.sink.audio.volume = v; menu.sink.audio.muted = false } }
                 }
                 Slider {
                     visible: menu.bright >= 0
-                    label: "밝기"
+                    label: Tr.t("밝기")
                     value: menu.bright / 100
                     onMoved: v => { menu.bright = Math.max(1, Math.round(v * 100)); brightSet.restart() }
                 }
@@ -174,7 +174,7 @@ PanelWindow {
                 x: 18 * menu.s; width: parent.width - 36 * menu.s; height: setBtn.height
                 Btn {
                     id: setBtn
-                    anchors.right: parent.right; s: menu.s; primary: false; text: "설정 열기"
+                    anchors.right: parent.right; s: menu.s; primary: false; text: Tr.t("설정 열기")
                     onClicked: { Ui.menuOpen = false; Ui.settings("open", "wifi") }
                 }
             }

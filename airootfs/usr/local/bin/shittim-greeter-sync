@@ -14,14 +14,15 @@ as tar -C $Q --exclude=./assets/voice --exclude=./.omc -cf - . | tar -C "$N" -xf
 chown -R root:root "$N"; chmod -R u=rwX,go=rX,a-s "$N"
 rm -rf $D && mv "$N" $D || exit 1
 
-# 성격·목소리 설정만 알려 준다 (API 키 등 나머지는 옮기지 않는다). 값은 정해진 것만 통과시킨다
+# 성격·목소리·화면 언어 설정만 알려 준다 (API 키 등 나머지는 옮기지 않는다). 값은 정해진 것만 통과시킨다
 cfg=$(as python3 -c '
 import json
 c = json.load(open("/home/sensei/.config/shittim/arona.json"))
 try: vol = max(0.0, min(1.0, float(c.get("voiceVol", 1))))
 except (TypeError, ValueError): vol = 1.0
 print(json.dumps({"persona": "plana" if c.get("persona") == "plana" else "arona", "voice": c.get("voice") is not False,
-                  "voiceVol": vol, "voiceLang": "ja" if c.get("voiceLang") == "ja" else "ko"}))' 2>/dev/null) \
+                  "voiceVol": vol, "voiceLang": "ja" if c.get("voiceLang") == "ja" else "ko",
+                  "uiLang": c.get("uiLang") if c.get("uiLang") in ("ko", "ja", "en") else "ko"}))' 2>/dev/null) \
     || cfg='{"persona": "arona", "voice": false}'
 case $cfg in *'"persona": "plana"'*) who=plana;; *) who=arona;; esac
 rm -rf $H && install -d -m755 -o root -g root $H/.config/shittim $H/.config/quickshell/assets/voice/$who $H/.local/bin || exit 1

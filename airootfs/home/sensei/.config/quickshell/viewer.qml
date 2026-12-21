@@ -10,7 +10,7 @@ ShellRoot {
         readonly property string file: Quickshell.env("SHITTIM_VIEW_FILE") || ""
         readonly property bool md: /\.(md|markdown)$/i.test(file)
         readonly property real s: Theme.scale
-        title: file.split("/").pop() + " · 문서 보기"
+        title: file.split("/").pop() + Tr.t(" · 문서 보기")
         implicitWidth: 920 * s; implicitHeight: 800 * s
         color: "white"
         onVisibleChanged: if (!visible) Qt.quit()
@@ -62,7 +62,7 @@ ShellRoot {
             Btn {
                 id: editBtn
                 anchors.right: parent.right; anchors.rightMargin: 16 * win.s; anchors.verticalCenter: parent.verticalCenter
-                s: win.s * 0.85; primary: false; text: "메모장으로 편집"
+                s: win.s * 0.85; primary: false; text: Tr.t("메모장으로 편집")
                 onClicked: Quickshell.execDetached(["mousepad", win.file])
             }
         }

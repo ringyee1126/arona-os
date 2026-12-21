@@ -48,7 +48,7 @@ Scope {
                 anchors.centerIn: parent; spacing: 14 * cap.s
                 Item {
                     width: grid.width; height: 40 * cap.s
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: "캡처"; color: Theme.ink; font.family: Theme.font; font.pixelSize: 26 * cap.s; font.weight: Font.Black }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: Tr.t("캡처"); color: Theme.ink; font.family: Theme.font; font.pixelSize: 26 * cap.s; font.weight: Font.Black }
                     Rectangle {   // ✕
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                         width: 36 * cap.s; height: width; radius: width / 2; color: xMa.containsMouse ? "#FF6B81" : "#E6EEF4"
@@ -56,18 +56,18 @@ Scope {
                         MouseArea { id: xMa; anchors.fill: parent; hoverEnabled: true; onPressedChanged: if (pressed) Sfx.tap(); onClicked: cap.open = false }
                     }
                 }
-                Text { text: "녹화 끝내기: PrtSc 키. 전체 화면 녹화는 마우스를 화면 맨 위 가운데에 대면 조작 막대가 나와요."; width: grid.width; wrapMode: Text.WordWrap; color: Theme.inkDim; font.family: Theme.font; font.pixelSize: 14 * cap.s; font.weight: Font.Bold }
+                Text { text: Tr.t("녹화 끝내기: PrtSc 키. 전체 화면 녹화는 마우스를 화면 맨 위 가운데에 대면 조작 막대가 나와요."); width: grid.width; wrapMode: Text.WordWrap; color: Theme.inkDim; font.family: Theme.font; font.pixelSize: 14 * cap.s; font.weight: Font.Bold }
                 Grid {
                     id: grid
                     columns: 2; spacing: 12 * cap.s
                     Repeater {
                         model: [
-                            { t: "사진", d: "영역 선택", a: ["region"] },
-                            { t: "사진", d: "전체 화면", a: ["full"] },
-                            { t: "녹화", d: "전체 화면 + 컴퓨터 소리", a: ["rec", "full", "audio"] },
-                            { t: "녹화", d: "전체 화면 (소리 없이)", a: ["rec", "full", "mute"] },
-                            { t: "녹화", d: "영역 선택 + 컴퓨터 소리", a: ["rec", "region", "audio"] },
-                            { t: "녹화", d: "영역 선택 (소리 없이)", a: ["rec", "region", "mute"] }
+                            { t: Tr.t("사진"), d: Tr.t("영역 선택"), a: ["region"] },
+                            { t: Tr.t("사진"), d: Tr.t("전체 화면"), a: ["full"] },
+                            { t: Tr.t("녹화"), d: Tr.t("전체 화면 + 컴퓨터 소리"), a: ["rec", "full", "audio"] },
+                            { t: Tr.t("녹화"), d: Tr.t("전체 화면 (소리 없이)"), a: ["rec", "full", "mute"] },
+                            { t: Tr.t("녹화"), d: Tr.t("영역 선택 + 컴퓨터 소리"), a: ["rec", "region", "audio"] },
+                            { t: Tr.t("녹화"), d: Tr.t("영역 선택 (소리 없이)"), a: ["rec", "region", "mute"] }
                         ]
                         Rectangle {
                             id: opt
@@ -77,7 +77,7 @@ Scope {
                             border.width: 2 * cap.s; border.color: oMa.containsMouse ? Theme.sky : "#CBE4F3"
                             Column {
                                 anchors.verticalCenter: parent.verticalCenter; x: 18 * cap.s; spacing: 2 * cap.s
-                                Text { text: opt.modelData.t; color: opt.modelData.t === "녹화" ? "#E0384F" : Theme.skyDeep; font.family: Theme.font; font.pixelSize: 15 * cap.s; font.weight: Font.Black }
+                                Text { text: opt.modelData.t; color: opt.modelData.t === Tr.t("녹화") ? "#E0384F" : Theme.skyDeep; font.family: Theme.font; font.pixelSize: 15 * cap.s; font.weight: Font.Black }
                                 Text { text: opt.modelData.d; color: Theme.ink; font.family: Theme.font; font.pixelSize: 19 * cap.s; font.weight: Font.Bold }
                             }
                             MouseArea { id: oMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onPressedChanged: if (pressed) Sfx.tap(); onClicked: cap.run(opt.modelData.a) }
@@ -144,11 +144,11 @@ Scope {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: (cap.state === "paused" ? "일시정지 " : "녹화 중 ") + Math.floor(cap.secs / 60) + ":" + String(cap.secs % 60).padStart(2, "0")
+                    text: (cap.state === "paused" ? Tr.t("일시정지 ") : Tr.t("녹화 중 ")) + Math.floor(cap.secs / 60) + ":" + String(cap.secs % 60).padStart(2, "0")
                     color: "white"; font.family: Theme.font; font.pixelSize: 18 * cap.s; font.weight: Font.ExtraBold
                 }
                 Repeater {
-                    model: [{ t: cap.state === "paused" ? "▶ 계속" : "❙❙ 일시정지", a: "pause", c: "#3D5A74" }, { t: "■ 끝내기", a: "stop", c: "#E0384F" }]
+                    model: [{ t: cap.state === "paused" ? Tr.t("▶ 계속") : Tr.t("❙❙ 일시정지"), a: "pause", c: "#3D5A74" }, { t: Tr.t("■ 끝내기"), a: "stop", c: "#E0384F" }]
                     Rectangle {
                         id: rb
                         required property var modelData

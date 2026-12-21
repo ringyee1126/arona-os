@@ -102,7 +102,7 @@ PanelWindow {
                     }
                     Text {
                         x: 12 * sw.s; width: parent.width - 24 * sw.s; y: 144 * sw.s
-                        text: (tile.modelData.workspace.name === "special:min" ? "(숨김) " : "") + tile.modelData.title; elide: Text.ElideRight; horizontalAlignment: Text.AlignHCenter
+                        text: (tile.modelData.workspace.name === "special:min" ? Tr.t("(숨김) ") : "") + tile.modelData.title; elide: Text.ElideRight; horizontalAlignment: Text.AlignHCenter
                         color: "white"; font.family: Theme.font; font.pixelSize: 17 * sw.s; font.weight: tile.sel ? Font.ExtraBold : Font.Medium
                     }
                 }

@@ -37,12 +37,12 @@ PanelWindow {
     }
     function ago(t) {
         const m = (Date.now() / 1000 - t) / 60
-        return m < 2 ? "방금" : m < 60 ? Math.floor(m) + "분 전" : m < 1440 ? Math.floor(m / 60) + "시간 전"
-             : m < 2880 ? "어제" : Math.floor(m / 1440) + "일 전"
+        return m < 2 ? Tr.t("방금") : m < 60 ? Tr.f("{n}분 전", { n: Math.floor(m) }) : m < 1440 ? Tr.f("{n}시간 전", { n: Math.floor(m / 60) })
+             : m < 2880 ? Tr.t("어제") : Tr.f("{n}일 전", { n: Math.floor(m / 1440) })
     }
     function folderOf(p) {
         const home = Quickshell.env("HOME"), d = p.substring(0, p.lastIndexOf("/"))
-        return d === home ? "홈" : d.replace(home + "/", "").replace(/\//g, " › ")
+        return d === home ? Tr.t("홈") : d.replace(home + "/", "").replace(/\//g, " › ")
     }
     function kindOf(f) {
         if (f.type === "d") return "dir"
@@ -63,15 +63,15 @@ PanelWindow {
         return DesktopEntries.applications.values
             .filter(e => !e.noDisplay && [e.name, e.genericName, e.comment].concat(e.keywords || []).join(" ").toLowerCase().includes(k))
             .slice(0, 5)
-            .map(e => ({ kind: "app", group: "앱", title: e.name, sub: e.genericName || e.comment || "앱", entry: e }))
+            .map(e => ({ kind: "app", group: Tr.t("앱"), title: e.name, sub: e.genericName || e.comment || Tr.t("앱"), entry: e }))
     }
     readonly property var fileResults: files.map(f => ({
-        kind: kindOf(f), group: "파일", title: f.name, file: f,
-        sub: folderOf(f.path) + (f.type === "d" ? " · 폴더" : " · " + human(f.size)) + " · " + ago(f.mtime)
+        kind: kindOf(f), group: Tr.t("파일"), title: f.name, file: f,
+        sub: folderOf(f.path) + (f.type === "d" ? Tr.t(" · 폴더") : " · " + human(f.size)) + " · " + ago(f.mtime)
     }))
     readonly property var moreResults: q ? [
-        { kind: "web", group: "더 찾기", title: "크롬에서 '" + q + "' 검색", sub: "google.com" },
-        { kind: "ask", group: "더 찾기", title: Arona.name + "에게 '" + q + "' 부탁하기", sub: "정리, 요약, 파일 옮기기 등" }
+        { kind: "web", group: Tr.t("더 찾기"), title: Tr.f("크롬에서 '{q}' 검색", { q: q }), sub: "google.com" },
+        { kind: "ask", group: Tr.t("더 찾기"), title: Tr.f("{name}에게 '{q}' 부탁하기", { name: Arona.name, q: q }), sub: Tr.t("정리, 요약, 파일 옮기기 등") }
     ] : []
     readonly property int found: fileResults.length + appResults.length
     readonly property var results: tab === "app" ? appResults : tab === "file" ? fileResults : tab === "web" ? moreResults.slice(0, 1)
@@ -145,7 +145,7 @@ PanelWindow {
     }
     function extract(f) {
         // into a folder named after the archive, next to it, so nothing gets scattered; the notification lands in MomoTalk
-        Quickshell.execDetached(["sh", "-c", "d=\"${1%.*}\"; mkdir -p \"$d\" && bsdtar -xf \"$1\" -C \"$d\" && notify-send -a 아로나 '압축을 풀었어요!' \"$d\"", "sh", f.path])
+        Quickshell.execDetached(["sh", "-c", "d=\"${1%.*}\"; mkdir -p \"$d\" && bsdtar -xf \"$1\" -C \"$d\" && notify-send -a 아로나 \"$2\" \"$d\"", "sh", f.path, Tr.t("압축을 풀었어요!")])
         Ui.launcherOpen = false
     }
 
@@ -181,10 +181,10 @@ PanelWindow {
             width: Math.min(implicitWidth, 320 * ln.s)
             wrapMode: Text.WordWrap
             color: Theme.ink; font.family: Theme.font; font.pixelSize: 20 * ln.s; lineHeight: 1.3
-            text: ln.mode === "ask" ? (Arona.replying ? Arona.v("음… 잠깐만요!", "…연산 중.") : Arona.v("선생님의 부탁이라면\n뭐든지 해 볼게요!", "지시를 입력해 주십시오.\n…수행하겠습니다."))
-                : !ln.q ? Arona.v("무엇을 찾아드릴까요, 선생님?", "검색 대상을 입력해 주십시오.")
-                : ln.found ? Arona.v("'" + ln.q + "'로 찾은 게 " + ln.found + "개예요!", "'" + ln.q + "' 검색 결과, " + ln.found + "건입니다.")
-                : finder.running ? Arona.v("찾고 있어요…", "…검색 중.") : Arona.v("'" + ln.q + "'(으)로는 못 찾았어요…", "'" + ln.q + "' 검색 결과, 없습니다.")
+            text: ln.mode === "ask" ? (Arona.replying ? Arona.v(Tr.t("음… 잠깐만요!"), Tr.t("…연산 중.")) : Arona.v(Tr.t("선생님의 부탁이라면\n뭐든지 해 볼게요!"), Tr.t("지시를 입력해 주십시오.\n…수행하겠습니다.")))
+                : !ln.q ? Arona.v(Tr.t("무엇을 찾아드릴까요, 선생님?"), Tr.t("검색 대상을 입력해 주십시오."))
+                : ln.found ? Arona.v(Tr.f("'{q}'로 찾은 게 {n}개예요!", { q: ln.q, n: ln.found }), Tr.f("'{q}' 검색 결과, {n}건입니다.", { q: ln.q, n: ln.found }))
+                : finder.running ? Arona.v(Tr.t("찾고 있어요…"), Tr.t("…검색 중.")) : Arona.v(Tr.f("'{q}'(으)로는 못 찾았어요…", { q: ln.q }), Tr.f("'{q}' 검색 결과, 없습니다.", { q: ln.q }))
         }
     }
 
@@ -205,7 +205,7 @@ PanelWindow {
             Rectangle {
                 width: parent.width; height: 56 * ln.s; color: Theme.ink
                 SkewRect { x: 26 * ln.s; anchors.verticalCenter: parent.verticalCenter; width: 7 * ln.s; height: 22 * ln.s; color: Theme.sky }
-                Text { x: 46 * ln.s; anchors.verticalCenter: parent.verticalCenter; text: Arona.name + (ln.mode === "ask" ? "에게 부탁" : " 검색"); color: "white"; font.family: Theme.font; font.pixelSize: 21 * ln.s; font.weight: Font.ExtraBold }
+                Text { x: 46 * ln.s; anchors.verticalCenter: parent.verticalCenter; text: ln.mode === "ask" ? Tr.f("{name}에게 부탁", { name: Arona.name }) : Tr.f("{name} 검색", { name: Arona.name }); color: "white"; font.family: Theme.font; font.pixelSize: 21 * ln.s; font.weight: Font.ExtraBold }
                 Rectangle {
                     anchors.right: parent.right; anchors.rightMargin: 26 * ln.s; anchors.verticalCenter: parent.verticalCenter
                     width: capText.implicitWidth + 20 * ln.s; height: 28 * ln.s; radius: 6 * ln.s; color: "#26FFFFFF"
@@ -250,7 +250,7 @@ PanelWindow {
                     Text {
                         visible: !input.text
                         anchors { left: input.left; verticalCenter: parent.verticalCenter }
-                        text: ln.mode === "ask" ? Arona.name + "에게 부탁할 일을 적어 주세요" : "앱, 파일, 하고 싶은 일을 입력하세요"
+                        text: ln.mode === "ask" ? Tr.f("{name}에게 부탁할 일을 적어 주세요", { name: Arona.name }) : Tr.t("앱, 파일, 하고 싶은 일을 입력하세요")
                         color: "#9AB0C2"; font.family: Theme.font; font.pixelSize: 24 * ln.s
                     }
                     Rectangle {
@@ -270,10 +270,10 @@ PanelWindow {
                 height: visible ? 52 * ln.s : 0
                 Repeater {
                     model: [
-                        { id: "all", name: "전체", n: ln.found },
-                        { id: "app", name: "앱", n: ln.appResults.length },
-                        { id: "file", name: "파일", n: ln.fileResults.length },
-                        { id: "web", name: "웹", n: -1 }
+                        { id: "all", name: Tr.t("전체"), n: ln.found },
+                        { id: "app", name: Tr.t("앱"), n: ln.appResults.length },
+                        { id: "file", name: Tr.t("파일"), n: ln.fileResults.length },
+                        { id: "web", name: Tr.t("웹"), n: -1 }
                     ]
                     delegate: Item {
                         id: tabItem
@@ -355,7 +355,7 @@ PanelWindow {
                                 Text {
                                     visible: row.isSel || row.modelData.kind === "ask"
                                     anchors.right: parent.right; anchors.rightMargin: 14 * ln.s; anchors.verticalCenter: parent.verticalCenter
-                                    text: row.modelData.kind === "ask" ? "Tab" : "Enter 열기"
+                                    text: row.modelData.kind === "ask" ? "Tab" : Tr.t("Enter 열기")
                                     color: Theme.inkDim; font.family: Theme.font; font.pixelSize: 13 * ln.s; font.weight: Font.Bold
                                 }
                                 MouseArea {
@@ -402,8 +402,8 @@ PanelWindow {
                         Item { width: 1; height: 6 * ln.s }
                         Row {
                             spacing: 10 * ln.s
-                            Btn { visible: ln.current !== null && ln.current.kind === "zip"; s: ln.s; text: "여기에 풀기"; onClicked: ln.extract(ln.current.file) }
-                            Btn { s: ln.s; text: "열기"; primary: ln.current !== null && ln.current.kind !== "zip"; onClicked: ln.activate(ln.current) }
+                            Btn { visible: ln.current !== null && ln.current.kind === "zip"; s: ln.s; text: Tr.t("여기에 풀기"); onClicked: ln.extract(ln.current.file) }
+                            Btn { s: ln.s; text: Tr.t("열기"); primary: ln.current !== null && ln.current.kind !== "zip"; onClicked: ln.activate(ln.current) }
                         }
                     }
                 }
@@ -439,9 +439,9 @@ PanelWindow {
                                 width: Math.min(implicitWidth, 700 * ln.s)
                                 wrapMode: Text.WordWrap; textFormat: Text.PlainText
                                 text: Arona.replyError || Arona.replyText
-                                      || (Arona.replying ? Arona.v("음… 생각하고 있어요…", "…연산 중입니다.")
-                                         : Arona.ready ? Arona.v("무엇이든 부탁해 주세요, 선생님!\n입력하고 Enter를 누르면 대답할게요.", "지시를 입력하고 Enter를 눌러 주십시오.\n답변하겠습니다.")
-                                         : Arona.v("먼저 설정 → 아로나에서\nGemini API 키를 넣어 주세요!", "Gemini API 키가 필요합니다.\n설정 → 아로나에서 입력해 주십시오."))
+                                      || (Arona.replying ? Arona.v(Tr.t("음… 생각하고 있어요…"), Tr.t("…연산 중입니다."))
+                                         : Arona.ready ? Arona.v(Tr.t("무엇이든 부탁해 주세요, 선생님!\n입력하고 Enter를 누르면 대답할게요."), Tr.t("지시를 입력하고 Enter를 눌러 주십시오.\n답변하겠습니다."))
+                                         : Arona.v(Tr.t("먼저 설정 → 아로나에서\nGemini API 키를 넣어 주세요!"), Tr.t("Gemini API 키가 필요합니다.\n설정 → 아로나에서 입력해 주십시오.")))
                                 color: Theme.ink; font.family: Theme.font; font.pixelSize: 17 * ln.s; lineHeight: 1.35
                             }
                         }
@@ -454,8 +454,8 @@ PanelWindow {
             Row {
                 x: 26 * ln.s; height: 50 * ln.s; spacing: 22 * ln.s
                 Repeater {
-                    model: ln.mode === "ask" ? [["Tab", "검색으로"], ["Esc", "검색으로"]]
-                                            : [["↑↓", "이동"], ["Enter", "열기"], ["Tab", Arona.name + "에게 부탁"], ["Esc", "닫기"]]
+                    model: ln.mode === "ask" ? [["Tab", Tr.t("검색으로")], ["Esc", Tr.t("검색으로")]]
+                                            : [["↑↓", Tr.t("이동")], ["Enter", Tr.t("열기")], ["Tab", Tr.f("{name}에게 부탁", { name: Arona.name })], ["Esc", Tr.t("닫기")]]
                     delegate: Row {
                         required property var modelData
                         anchors.verticalCenter: parent.verticalCenter

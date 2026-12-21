@@ -24,11 +24,37 @@ read -rp $'\n설치할 파티션 이름 (예: nvme0n1p3) — 이 파티션의 �
 TARGET=/dev/${PART#/dev/}
 [[ -b $TARGET ]] || die "$TARGET 은(는) 없는 파티션이에요."
 [[ $(lsblk -no TYPE "$TARGET") == part ]] || die "디스크 전체가 아니라 파티션 하나를 골라 주세요."
-ESP=$(lsblk -nrpo NAME,PARTTYPE | awk 'tolower($2)=="c12a7328-f81f-11d2-ba4b-00a0c93ec93b"{print $1; exit}')
-read -rp "EFI 파티션 [${ESP:-없음}] (Enter = 그대로): " in
-ESP=${in:+/dev/${in#/dev/}}; ESP=${ESP:-$(lsblk -nrpo NAME,PARTTYPE | awk 'tolower($2)=="c12a7328-f81f-11d2-ba4b-00a0c93ec93b"{print $1; exit}')}
-[[ -b ${ESP:-} ]] || die "EFI 파티션을 찾지 못했어요."
+# 지금 쓰고 있는 파티션(마운트됨)이나 이 설치 USB 자신을 지우면 안 된다
+findmnt -rn -S "$TARGET" >/dev/null && die "$TARGET 은(는) 지금 쓰고 있는 파티션이에요. 마운트되지 않은 파티션을 골라 주세요."
+uuid=$(sed -n 's/.*archisosearchuuid=\([^ ]*\).*/\1/p' /proc/cmdline)
+[[ -z $uuid || $(blkid -s UUID -o value "$TARGET") != "$uuid" ]] || die "$TARGET 은(는) 이 설치 USB 예요. 설치할 하드디스크의 파티션을 골라 주세요."
+
+# EFI(부팅) 파티션: 설치할 파티션이 있는 디스크의 것을 쓴다. 다른 디스크의 것은 자동으로 고르지 않는다 (GitHub 이슈 #2).
+# 다른 디스크의 EFI 에 ShittimOS 부팅 항목을 넣으면 그 디스크를 뗐을 때 부팅이 안 된다.
+ESP_GUID=c12a7328-f81f-11d2-ba4b-00a0c93ec93b
+disk_of() { lsblk -no PKNAME "$1" 2>/dev/null | head -n1; }       # nvme0n1p3 -> nvme0n1
+TDISK=$(disk_of "$TARGET"); [[ -n $TDISK ]] || die "$TARGET 이(가) 어느 디스크에 있는지 알 수 없어요."
+mapfile -t ESPS < <(lsblk -nrpo NAME,PARTTYPE | awk -v t="$ESP_GUID" 'tolower($2)==t{print $1}')
+ESP=""
+for e in "${ESPS[@]}"; do [[ $(disk_of "$e") == "$TDISK" ]] && { ESP=$e; break; }; done      # 같은 디스크의 첫 EFI
+if (( ${#ESPS[@]} )); then
+  echo; echo "찾은 EFI 파티션:"; for e in "${ESPS[@]}"; do echo "  $e  (디스크 $(disk_of "$e")$([[ $e == "$ESP" ]] && echo ', 설치할 디스크 - 기본값'))"; done
+fi
+[[ -n $ESP ]] || echo "※ 설치할 디스크($TDISK)에는 EFI 파티션이 없어요. 아래에 다른 디스크의 EFI 파티션을 직접 적어야 해요."
+read -rp "EFI 파티션 [${ESP:-직접 입력}] (Enter = 기본값): " in
+[[ -z $in ]] || ESP=/dev/${in#/dev/}
+[[ -b ${ESP:-} ]] || die "EFI 파티션을 정하지 못했어요."
 [[ $ESP != "$TARGET" ]] || die "EFI 파티션에는 설치할 수 없어요."
+# 지우기 전에 확인한다: EFI 파티션이 맞는지, FAT 인지
+[[ $(lsblk -no PARTTYPE "$ESP" | tr 'A-F' 'a-f') == "$ESP_GUID" ]] || die "$ESP 은(는) EFI 시스템 파티션이 아니에요."
+[[ $(blkid -s TYPE -o value "$ESP") == vfat ]] || die "$ESP 은(는) FAT 로 포맷된 EFI 파티션이 아니에요."
+if [[ $(disk_of "$ESP") != "$TDISK" ]]; then
+  echo
+  echo "⚠ $ESP 은(는) 설치할 디스크($TDISK)가 아니라 다른 디스크($(disk_of "$ESP"))에 있어요."
+  echo "  이렇게 설치하면 그 디스크가 꽂혀 있어야만 부팅돼요."
+  read -rp $'  그래도 쓰려면 대문자로 OTHER 를 입력하세요: ' ok
+  [[ $ok == OTHER ]] || die "설치를 취소했어요. 아무것도 바뀌지 않았어요."
+fi
 
 # ---------- 2. who ----------
 while :; do
@@ -40,7 +66,7 @@ done
 
 echo
 echo "  설치할 곳 : $TARGET  ($(lsblk -no SIZE "$TARGET"), 안의 내용은 전부 지워져요)"
-echo "  부팅 파일 : $ESP  (지우지 않고 ShittimOS 항목만 추가해요)"
+echo "  부팅 파일 : $ESP  (디스크 $(disk_of "$ESP"); 지우지 않고 ShittimOS 항목만 추가해요)"
 read -rp $'정말 진행할까요? 진행하려면 대문자로 YES 를 입력하세요: ' ok
 [[ $ok == YES ]] || die "설치를 취소했어요. 아무것도 바뀌지 않았어요."
 

@@ -23,23 +23,23 @@ PanelWindow {
 
     // name, icon file, command. An empty command means "not ready yet" and Arona says so.
     readonly property var apps: [
-        { name: "파일", icon: "files", cmd: ["thunar"] },
-        { name: "크롬", icon: "chrome", cmd: ["chromium"] },
-        { name: "디스코드", icon: "discord", cmd: ["discord"] },
-        { name: "카카오톡", icon: "kakao", cmd: ["kakaotalk"] },
+        { name: Tr.t("파일"), icon: "files", cmd: ["thunar"] },
+        { name: Tr.t("크롬"), icon: "chrome", cmd: ["chromium"] },
+        { name: Tr.t("디스코드"), icon: "discord", cmd: ["discord"] },
+        { name: Tr.t("카카오톡"), icon: "kakao", cmd: ["kakaotalk"] },
         { name: "VS Code", icon: "code", cmd: ["code"] },
         { name: "Claude", icon: "claude", cmd: ["chromium", "--app=https://claude.ai"], cls: "chrome-claude" },
         { name: "Claude Code", icon: "claudecode", cmd: ["kitty", "--title", "Claude Code", "-e", "bash", "-lc", "cd ~; claude; exec bash"], title: "Claude" },
-        { name: "문서", icon: "docs", cmd: ["libreoffice"] },
-        { name: "음악", icon: "music", cmd: ["music"] },
-        { name: "설정", icon: "settings", cmd: ["settings"] },
-        { name: "터미널", icon: "terminal", cmd: ["kitty"] },
-        { name: "사진", icon: "photos", cmd: ["sh", "-c", "thunar \"$(xdg-user-dir PICTURES)\""], cls: "thunar" },
-        { name: "동영상", icon: "videos", cmd: ["sh", "-c", "thunar \"$(xdg-user-dir VIDEOS)\""], cls: "thunar" },
-        { name: "메모장", icon: "notes", cmd: ["mousepad"] },
-        { name: "캡처", icon: "capture", cmd: ["shittim-shot", "region"], cls: "-" },   // ~/사진/스크린샷 + 클립보드
+        { name: Tr.t("문서"), icon: "docs", cmd: ["libreoffice"] },
+        { name: Tr.t("음악"), icon: "music", cmd: ["music"] },
+        { name: Tr.t("설정"), icon: "settings", cmd: ["settings"] },
+        { name: Tr.t("터미널"), icon: "terminal", cmd: ["kitty"] },
+        { name: Tr.t("사진"), icon: "photos", cmd: ["sh", "-c", "thunar \"$(xdg-user-dir PICTURES)\""], cls: "thunar" },
+        { name: Tr.t("동영상"), icon: "videos", cmd: ["sh", "-c", "thunar \"$(xdg-user-dir VIDEOS)\""], cls: "thunar" },
+        { name: Tr.t("메모장"), icon: "notes", cmd: ["mousepad"] },
+        { name: Tr.t("캡처"), icon: "capture", cmd: ["shittim-shot", "region"], cls: "-" },   // ~/사진/스크린샷 + 클립보드
         { name: "Steam", icon: "steam", cmd: ["steam"] },
-        { name: "압축", icon: "archive", cmd: ["file-roller"], cls: "FileRoller" }
+        { name: Tr.t("압축"), icon: "archive", cmd: ["file-roller"], cls: "FileRoller" }
     ]
     function launch(app) {
         if (app.cmd[0] === "settings") Ui.settings("toggle")
@@ -140,7 +140,7 @@ PanelWindow {
                 source: Theme.assets + "icons/search.svg"
                 sourceSize.width: width * 2; sourceSize.height: height * 2
             }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: Arona.name + " 검색"; color: Theme.ink; font.family: Theme.font; font.pixelSize: 17 * dock.s; font.weight: Font.Black }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: Tr.f("{name} 검색", { name: Arona.name }); color: Theme.ink; font.family: Theme.font; font.pixelSize: 17 * dock.s; font.weight: Font.Black }
         }
         MouseArea { id: searchMa; anchors.fill: parent; onPressedChanged: if (pressed) Sfx.tap(); onClicked: Ui.launcherOpen = true }
     }
@@ -167,8 +167,8 @@ PanelWindow {
         }
         Column {
             anchors.centerIn: parent; anchors.verticalCenterOffset: -3 * dock.s
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "업무 시작하기"; color: dock.workReady ? Theme.ink : Theme.inkDim; font.family: Theme.font; font.pixelSize: 34 * dock.s; font.weight: Font.Black; font.italic: true }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: dock.workReady ? "블루 아카이브 실행" : "블루 아카이브가 설치되면 열려요"; color: dock.workReady ? "#6B5200" : Theme.inkDim; font.family: Theme.font; font.pixelSize: 16 * dock.s; font.weight: Font.Bold }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: Tr.t("업무 시작하기"); color: dock.workReady ? Theme.ink : Theme.inkDim; font.family: Theme.font; font.pixelSize: 34 * dock.s; font.weight: Font.Black; font.italic: true }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: dock.workReady ? Tr.t("블루 아카이브 실행") : Tr.t("블루 아카이브가 설치되면 열려요"); color: dock.workReady ? "#6B5200" : Theme.inkDim; font.family: Theme.font; font.pixelSize: 16 * dock.s; font.weight: Font.Bold }
         }
         MouseArea {
             id: bigMa; anchors.fill: parent; enabled: dock.workReady

@@ -49,8 +49,8 @@ PanelWindow {
                 id: plateCol
                 x: 38 * bar.s; anchors.verticalCenter: parent.verticalCenter
                 spacing: 3 * bar.s
-                Text { text: "선생님"; color: Theme.ink; font.family: Theme.font; font.pixelSize: 24 * bar.s; font.weight: Font.Black }
-                Text { text: "싯딤의 상자 · " + Arona.name + " 대기 중"; color: Theme.inkDim; font.family: Theme.font; font.pixelSize: 15 * bar.s; font.weight: Font.DemiBold }
+                Text { text: Arona.userName; color: Theme.ink; font.family: Theme.font; font.pixelSize: 24 * bar.s; font.weight: Font.Black }
+                Text { text: Tr.f("싯딤의 상자 · {name} 대기 중", { name: Arona.name }); color: Theme.inkDim; font.family: Theme.font; font.pixelSize: 15 * bar.s; font.weight: Font.DemiBold }
                 Rectangle {
                     width: 230 * bar.s; height: 8 * bar.s; radius: 4 * bar.s; color: "#DCE8F0"
                     Rectangle { width: parent.width * bar.dayProgress; height: parent.height; radius: parent.radius; color: Theme.sky }
@@ -63,7 +63,7 @@ PanelWindow {
             color: Theme.ink; border.color: "white"; border.width: 4 * bar.s
             Column {
                 anchors.centerIn: parent
-                Text { anchors.horizontalCenter: parent.horizontalCenter; text: "일월화수목금토".charAt(Theme.now.getDay()) + "요일"; color: "#8FD0F2"; font.family: Theme.font; font.pixelSize: 13 * bar.s; font.weight: Font.Bold; font.letterSpacing: 1.3 * bar.s }
+                Text { anchors.horizontalCenter: parent.horizontalCenter; text: Tr.weekday(Theme.now); color: "#8FD0F2"; font.family: Theme.font; font.pixelSize: 13 * bar.s; font.weight: Font.Bold; font.letterSpacing: 1.3 * bar.s }
                 Text { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(Theme.now, "M/d"); color: "white"; font.family: Theme.font; font.pixelSize: 24 * bar.s; font.weight: Font.Black; font.italic: true }
             }
         }
@@ -77,7 +77,7 @@ PanelWindow {
         spacing: 12 * bar.s
 
         Pill {
-            s: bar.s; icon: "wifi"; text: bar.ssid || "연결 안 됨"
+            s: bar.s; icon: "wifi"; text: bar.ssid ? Tr.t(bar.ssid) : Tr.t("연결 안 됨")
             MouseArea { onPressedChanged: if (pressed) Sfx.tap(); anchors.fill: parent; onClicked: Ui.settings("open", "wifi") }
         }
         Pill {
